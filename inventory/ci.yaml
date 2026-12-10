@@ -1,0 +1,11 @@
+[jenkins]
+10.0.0.0
+
+[nginx]
+10.0.0.1
+
+[sonarqube]
+10.0.0.2
+
+[artifact_repository]
+10.0.0.3
