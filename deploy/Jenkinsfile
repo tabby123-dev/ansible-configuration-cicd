@@ -4,8 +4,6 @@ pipeline {
     parameters {
         string(name: 'inventory', defaultValue: 'dev', description: 'Target environment inventory')
     }
-    
-
     environment {
         ANSIBLE_CONFIG = "${WORKSPACE}/deploy/ansible.cfg"
         // Set roles path explicitly so it doesn't depend on the branch or cwd
@@ -30,6 +28,19 @@ pipeline {
         stage('Prepare ansible for execution') {
             steps {
                 sh 'echo $WORKSPACE'
+            }
+        }
+        stage('Run ansible playbook') {
+            steps {
+                ansiblePlaybook(
+                    playbook: 'playbooks/site.yml',
+                    inventory: 'inventory/${inventory}',
+                    colorized: true,
+                    become: true,
+                    credentialsId: 'tooling-ssh-key',
+                    disableHostKeyChecking: true,
+                    installation: 'ansible'
+                )
             }
         }
     }
