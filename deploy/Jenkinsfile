@@ -1,1 +1,8 @@
+pipeline{
+    agent any
 
+    parameters {
+        string(name: 'inventory', defaultValue: 'dev', description: 'Environment to deploy to')
+
+    }
+}
