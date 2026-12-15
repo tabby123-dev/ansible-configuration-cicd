@@ -1,4 +1,2 @@
-[uat-webservers]
-172.31.79.75 ansible_ssh_user=ec2-user
-172.31.66.68 ansible_ssh_user=ec2-user
-cd 
+[sit-webservers]
+18.226.84.172 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
