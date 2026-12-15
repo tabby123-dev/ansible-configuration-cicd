@@ -29,10 +29,13 @@ pipeline {
         stage('Prepare ansible for execution') {
             steps {
                 sh 'echo $WORKSPACE'
+                
             }
         }
         stage('Run ansible playbook') {
             steps {
+                echo "tags param = '${params.tags}'"
+                def tagValue = params.tags?.trim() ?: ''
                 ansiblePlaybook(
                     playbook: 'playbooks/site.yml',
                     inventory: "inventory/${params.inventory}.yml",
@@ -40,7 +43,8 @@ pipeline {
                     become: true,
                     credentialsId: 'tooling-ssh-key',
                     disableHostKeyChecking: true,
-                    installation: 'ansible'
+                    installation: 'ansible',
+                    extras: tagValue ? "--tags ${tagValue}" : ''
                 )
             }
         }
