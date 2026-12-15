@@ -1,17 +1,36 @@
-pipeline{
+pipeline {
     agent any
 
     parameters {
-        string(name: 'inventory', defaultValue: 'dev', description: 'Environment to deploy to')
-
+        choice(name: 'inventory',
+               choices: ['dev'],
+               description: 'Target environment. Selects deploy env')
     }
-    stages{
-        stage('Deploy') {
+
+    environment {
+        ANSIBLE_CONFIG = "${WORKSPACE}/deploy/ansible.cfg"
+        // Set roles path explicitly so it doesn't depend on the branch or cwd
+        ANSIBLE_ROLES_PATH = "${WORKSPACE}/deploy/roles"
+    }
+
+    stages {
+        stage('Initial Clean up') {
             steps {
-                script {
-                    def inventory = params.inventory
-                    sh "echo ${inventory}"
+                dir("${WORKSPACE}") {
+                    deleteDir()
                 }
+            }
+        }
+
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/tabby123-dev/ansible-configuration-cicd.git'
+            }
+        }
+
+        stage('Prepare ansible for execution') {
+            steps {
+                sh 'echo $WORKSPACE'
             }
         }
     }
