@@ -1,2 +1,2 @@
-[sit-webservers]
+[tooling]
 18.226.84.172 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
