@@ -1,7 +1,7 @@
 ---
 # Main playbook - just test connectivity at this stage
 
-- hosts: all
+- hosts: tooling
   name: Test connection to all servers
   become: true
   gather_facts: true
@@ -13,3 +13,4 @@
     - name: Print server information
       debug:
         msg: "Successfully connected to {{ inventory_hostname }} ({{ ansible_distribution }})"
+      tags: [webserver]
