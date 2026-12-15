@@ -5,4 +5,14 @@ pipeline{
         string(name: 'inventory', defaultValue: 'dev', description: 'Environment to deploy to')
 
     }
+    stages{
+        stage('Deploy') {
+            steps {
+                script {
+                    def inventory = params.inventory
+                    sh "echo ${inventory}"
+                }
+            }
+        }
+    }
 }
