@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'inventory', defaultValue: 'dev', description: 'Target environment inventory')
+        string(name: 'inventory', defaultValue: 'dev', description: 'Target environment inventory/<name>.yml')
     }
     environment {
         ANSIBLE_CONFIG = "${WORKSPACE}/deploy/ansible.cfg"
@@ -34,7 +34,7 @@ pipeline {
             steps {
                 ansiblePlaybook(
                     playbook: 'playbooks/site.yml',
-                    inventory: 'inventory/${inventory}',
+                    inventory: "inventory/${params.inventory}.yml",
                     colorized: true,
                     become: true,
                     credentialsId: 'tooling-ssh-key',

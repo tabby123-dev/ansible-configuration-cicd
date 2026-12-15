@@ -1,14 +1,4 @@
 [tooling]
 18.226.84.172 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
  
-#[todo]
-#10.0.0.2
 
-#[nginx]
-#10.0.0.3
-
-#[db:vars]
-##ansible_python_interpreter=/usr/bin/python
-
-#[db]
-#10.0.0.4
