@@ -34,18 +34,20 @@ pipeline {
         }
         stage('Run ansible playbook') {
             steps {
-                echo "tags param = '${params.tags}'"
-                def tagValue = params.tags?.trim() ?: ''
-                ansiblePlaybook(
-                    playbook: 'playbooks/site.yml',
-                    inventory: "inventory/${params.inventory}.yml",
-                    colorized: true,
-                    become: true,
-                    credentialsId: 'tooling-ssh-key',
-                    disableHostKeyChecking: true,
-                    installation: 'ansible',
-                    extras: tagValue ? "--tags ${tagValue}" : ''
-                )
+                script{
+                    echo "tags param = '${params.tags}'"
+                    def tagValue = params.tags?.trim() ?: ''
+                    ansiblePlaybook(
+                        playbook: 'playbooks/site.yml',
+                        inventory: "inventory/${params.inventory}.yml",
+                        colorized: true,
+                        become: true,
+                        credentialsId: 'tooling-ssh-key',
+                        disableHostKeyChecking: true,
+                        installation: 'ansible',
+                        extras: tagValue ? "--tags ${tagValue}" : ''
+                    )
+                }
             }
         }
     }
