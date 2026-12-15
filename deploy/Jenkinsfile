@@ -2,10 +2,9 @@ pipeline {
     agent any
 
     parameters {
-        choice(name: 'inventory',
-               choices: ['dev'],
-               description: 'Target environment. Selects deploy env')
+        string(name: 'inventory', defaultValue: 'dev', description: 'Target environment inventory')
     }
+    
 
     environment {
         ANSIBLE_CONFIG = "${WORKSPACE}/deploy/ansible.cfg"
