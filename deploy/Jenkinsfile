@@ -1,23 +1,16 @@
+
 pipeline {
     agent any
 
     parameters {
-        string(name: 'inventory', defaultValue: 'dev', description: 'Target environment inventory/<name>.yml')
-        string(name: 'tags', defaultValue: 'webserver', description: 'Ansible tags to run')
-    }
-    environment {
-        ANSIBLE_CONFIG = "${WORKSPACE}/deploy/ansible.cfg"
-        // Set roles path explicitly so it doesn't depend on the branch or cwd
-        ANSIBLE_ROLES_PATH = "${WORKSPACE}/deploy/roles"
+        string(name: 'inventory',   defaultValue: 'dev',     description: 'inventory/<name>.yml')
+        string(name: 'tags',        defaultValue: 'webserver', description: 'Ansible tags to run')
+        string(name: 'APP_VERSION', defaultValue: 'latest',  description: 'php-todo build number to deploy')
     }
 
     stages {
         stage('Initial Clean up') {
-            steps {
-                dir("${WORKSPACE}") {
-                    deleteDir()
-                }
-            }
+            steps { deleteDir() }
         }
 
         stage('Checkout') {
@@ -26,26 +19,21 @@ pipeline {
             }
         }
 
-        stage('Prepare ansible for execution') {
-            steps {
-                sh 'echo $WORKSPACE'
-                
-            }
-        }
         stage('Run ansible playbook') {
             steps {
-                script{
-                    echo "tags param = '${params.tags}'"
-                    def tagValue = params.tags?.trim() ?: ''
+                withCredentials([usernamePassword(credentialsId: 'DB_PASSWORD',
+                                                usernameVariable: 'DB_USER',
+                                                passwordVariable: 'DB_PASS')]) {
                     ansiblePlaybook(
-                        playbook: 'playbooks/site.yml',
+                        playbook: 'playbooks/deploy-todo.yml',
                         inventory: "inventory/${params.inventory}.yml",
                         colorized: true,
                         become: true,
                         credentialsId: 'tooling-ssh-key',
                         disableHostKeyChecking: true,
                         installation: 'ansible',
-                        extras: tagValue ? "--tags ${tagValue}" : ''
+                        extras: "--tags ${params.tags.trim()} -e app_version=${params.APP_VERSION} " +
+                                "-e db_user=${DB_USER} -e db_password=${DB_PASS}"
                     )
                 }
             }
