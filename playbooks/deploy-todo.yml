@@ -59,6 +59,13 @@
         - { regexp: '^DB_DATABASE=', line: "DB_DATABASE={{ db_name }}" }
         - { regexp: '^DB_USERNAME=', line: "DB_USERNAME={{ db_user }}" }
         - { regexp: '^DB_PASSWORD=', line: "DB_PASSWORD={{ db_password }}" }
+    - name: Ensure Laravel bootstrap cache directory exists
+      file:
+        path: "{{ deploy_dir }}/bootstrap/cache"
+        state: directory
+        owner: "{{ web_user }}"
+        group: "{{ web_user }}"
+        mode: '0775'
 
     - name: Install Composer dependencies (no dev packages)
       composer:
