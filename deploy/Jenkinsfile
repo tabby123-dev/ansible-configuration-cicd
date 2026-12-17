@@ -19,13 +19,15 @@ pipeline {
             }
         }
 
+
         stage('Run ansible playbook') {
             steps {
                 withCredentials([
                     usernamePassword(credentialsId: 'DB_PASSWORD',
-                                                usernameVariable: 'DB_USER',
-                                                passwordVariable: 'DB_PASS')
-                    string(credentialsId: 'app-key', variable: 'APP_KEY')]) {
+                                    usernameVariable: 'DB_USER',
+                                    passwordVariable: 'DB_PASS'),
+                    string(credentialsId: 'app-key', variable: 'APP_KEY')
+                ]) {
                     ansiblePlaybook(
                         playbook: 'playbooks/deploy-todo.yml',
                         inventory: "inventory/${params.inventory}.yml",
@@ -34,8 +36,10 @@ pipeline {
                         credentialsId: 'tooling-ssh-key',
                         disableHostKeyChecking: true,
                         installation: 'ansible',
-                        extras: "--tags ${params.tags.trim()} -e app_version=${params.APP_VERSION} " +
-                                "-e db_user=${DB_USER} -e db_password=${DB_PASS}"
+                        extras: "--tags ${params.tags.trim()} " +
+                                "-e app_version=${params.APP_VERSION} " +
+                                "-e db_user=${DB_USER} -e db_password=${DB_PASS} " +
+                                "-e app_key=${APP_KEY}"
                     )
                 }
             }
