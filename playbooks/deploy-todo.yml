@@ -93,7 +93,13 @@
         - php artisan config:cache
       become_user: "{{ web_user }}"
       changed_when: false
-
+    - name: Install Nginx and PHP 7.4 FPM
+      apt:
+        name:
+          - nginx
+          - php7.4-fpm
+        state: present
+        update_cache: yes
     - name: Make storage and cache folders writable
       file:
         path: "{{ item }}"
