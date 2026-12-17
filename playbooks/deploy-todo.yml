@@ -2,6 +2,7 @@
 - name: Deploy TODO app to dev servers
   hosts: todo
   become: true
+  tags: [webserver]
 
   vars:
     app_repo: "https://github.com/tabby123-dev/php-todo.git"
