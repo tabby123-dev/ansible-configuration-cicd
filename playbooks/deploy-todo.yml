@@ -65,7 +65,7 @@
         command: install
         working_dir: "{{ deploy_dir }}"
         no_dev: yes
-        executable: /usr/local/bin/composer74
+        composer_executable: /usr/local/bin/composer74
       become_user: "{{ web_user }}"
 
     - name: Run database migrations
