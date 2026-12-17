@@ -111,7 +111,48 @@
       loop:
         - "{{ deploy_dir }}/storage"
         - "{{ deploy_dir }}/bootstrap/cache"
+    - name: Configure Nginx for Laravel TODO application
+      copy:
+        dest: /etc/nginx/sites-available/todo.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          server {
+              listen 80 default_server;
+              listen [::]:80 default_server;
 
+              server_name _;
+
+              root {{ deploy_dir }}/public;
+              index index.php index.html;
+
+              location / {
+                  try_files $uri $uri/ /index.php?$query_string;
+              }
+
+              location ~ \.php$ {
+                  try_files $uri =404;
+                  include snippets/fastcgi-php.conf;
+                  fastcgi_pass unix:/run/php/php7.4-fpm.sock;
+              }
+
+              location ~ /\.ht {
+                  deny all;
+              }
+          }
+    - name: Disable default Nginx site
+      file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+    - name: Enable Laravel Nginx site
+      file:
+        src: /etc/nginx/sites-available/todo.conf
+        dest: /etc/nginx/sites-enabled/todo.conf
+        state: link
+    - name: Validate Nginx configuration
+      command: nginx -t
+      changed_when: false
     - name: Restart PHP-FPM and Nginx
       systemd:
         name: "{{ item }}"
