@@ -21,9 +21,11 @@ pipeline {
 
         stage('Run ansible playbook') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'DB_PASSWORD',
+                withCredentials([
+                    usernamePassword(credentialsId: 'DB_PASSWORD',
                                                 usernameVariable: 'DB_USER',
-                                                passwordVariable: 'DB_PASS')]) {
+                                                passwordVariable: 'DB_PASS')
+                    string(credentialsId: 'app-key', variable: 'APP_KEY')]) {
                     ansiblePlaybook(
                         playbook: 'playbooks/deploy-todo.yml',
                         inventory: "inventory/${params.inventory}.yml",
