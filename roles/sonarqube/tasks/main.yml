@@ -1,0 +1,17 @@
+
+---
+- name: Install Java
+  ansible.builtin.import_tasks: java.yml
+
+- name: Install PostgreSQL
+  ansible.builtin.import_tasks: postgresql.yml
+
+- name: Configure SonarQube database
+  ansible.builtin.import_tasks: database.yml
+
+- name: Install SonarQube
+  ansible.builtin.import_tasks: sonarqube.yml
+
+- name: Configure SonarQube service
+  ansible.builtin.import_tasks: service.yml
+

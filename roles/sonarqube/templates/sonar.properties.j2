@@ -1,0 +1,12 @@
+# PostgreSQL database configuration
+sonar.jdbc.username={{ postgresql_user }}
+sonar.jdbc.password={{ postgresql_password }}
+sonar.jdbc.url=jdbc:postgresql://{{ postgresql_host }}:{{ postgresql_port }}/{{ postgresql_database }}
+
+# SonarQube web server configuration
+sonar.web.host=0.0.0.0
+sonar.web.port={{ sonarqube_port }}
+
+# Elasticsearch data directory
+sonar.path.data=/opt/sonarqube/data
+sonar.path.temp=/opt/sonarqube/temp

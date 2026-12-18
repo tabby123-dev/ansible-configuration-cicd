@@ -1,0 +1,47 @@
+---
+- name: Configure Elasticsearch kernel memory mapping
+  ansible.builtin.sysctl:
+    name: vm.max_map_count
+    value: '262144'
+    state: present
+    reload: true
+
+- name: Configure file descriptor limit
+  ansible.builtin.sysctl:
+    name: fs.file-max
+    value: '131072'
+    state: present
+    reload: true
+
+- name: Create SonarQube systemd service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/sonarqube.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=SonarQube service
+      After=network.target postgresql.service
+      Requires=postgresql.service
+
+      [Service]
+      Type=forking
+      User=sonar
+      Group=sonar
+      ExecStart=/opt/sonarqube/bin/linux-x86-64/sonar.sh start
+      ExecStop=/opt/sonarqube/bin/linux-x86-64/sonar.sh stop
+      LimitNOFILE=131072
+      LimitNPROC=8192
+      TimeoutStartSec=300
+      Restart=on-failure
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Enable SonarQube service
+  ansible.builtin.systemd:
+    name: sonarqube
+    enabled: true

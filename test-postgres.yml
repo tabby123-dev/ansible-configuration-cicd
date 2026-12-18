@@ -1,0 +1,8 @@
+---
+- name: Install PostgreSQL 11
+  hosts: sonar
+  become: true
+
+  tasks:
+    - name: Configure PostgreSQL
+      ansible.builtin.import_tasks: roles/sonarqube/tasks/postgresql.yml

@@ -1,0 +1,57 @@
+---
+- name: Install SonarQube prerequisites
+  ansible.builtin.apt:
+    name:
+      - unzip
+    state: present
+    update_cache: true
+
+- name: Create SonarQube group
+  ansible.builtin.group:
+    name: sonar
+    system: true
+    state: present
+
+- name: Create SonarQube user
+  ansible.builtin.user:
+    name: sonar
+    group: sonar
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+    state: present
+
+- name: Download SonarQube {{ sonarqube_version }}
+  ansible.builtin.get_url:
+    url: "https://repo.maven.apache.org/maven2/org/sonarsource/sonarqube/sonar-application/{{ sonarqube_version }}/sonar-application-{{ sonarqube_version }}.zip"
+    dest: "/tmp/sonarqube-{{ sonarqube_version }}.zip"
+    checksum: "sha1:23e2f66a2d64eb40c9d0c862bccd62d5822827ed"
+    mode: '0644'
+
+- name: Extract SonarQube
+  ansible.builtin.unarchive:
+    src: "/tmp/sonarqube-{{ sonarqube_version }}.zip"
+    dest: /opt
+    remote_src: true
+    creates: "/opt/sonarqube-{{ sonarqube_version }}"
+
+- name: Create SonarQube symbolic link
+  ansible.builtin.file:
+    src: "/opt/sonarqube-{{ sonarqube_version }}"
+    dest: /opt/sonarqube
+    state: link
+
+- name: Set SonarQube directory ownership
+  ansible.builtin.file:
+    path: "/opt/sonarqube-{{ sonarqube_version }}"
+    owner: sonar
+    group: sonar
+    recurse: true
+- name: Configure SonarQube properties
+  ansible.builtin.template:
+    src: sonar.properties.j2
+    dest: /opt/sonarqube/conf/sonar.properties
+    owner: sonar
+    group: sonar
+    mode: '0640'
+  no_log: true

@@ -1,0 +1,13 @@
+---
+sonarqube_version: "8.9.10.61524"
+
+java_package: openjdk-11-jdk
+
+postgresql_version: "11"
+postgresql_database: sonar
+postgresql_user: sonar
+postgresql_password: "{{ vault_sonarqube_db_password }}"
+postgresql_host: 127.0.0.1
+postgresql_port: 5432
+
+sonarqube_port: 9000

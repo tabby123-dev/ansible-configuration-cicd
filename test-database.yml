@@ -1,0 +1,16 @@
+---
+- name: Configure SonarQube database
+  hosts: sonar
+  become: true
+
+  vars_files:
+    - vault.yml
+
+  vars:
+    postgresql_database: sonar
+    postgresql_user: sonar
+    postgresql_password: "{{ vault_sonarqube_db_password }}"
+
+  tasks:
+    - name: Create SonarQube database user and database
+      ansible.builtin.import_tasks: roles/sonarqube/tasks/database.yml

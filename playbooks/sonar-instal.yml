@@ -1,0 +1,10 @@
+---
+- name: Install and configure SonarQube
+  hosts: sonar
+  become: true
+
+  vars_files:
+    - ../vault.yml
+
+  roles:
+    - sonarqube

@@ -1,0 +1,54 @@
+---
+- name: Install PostgreSQL prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+      - python3-psycopg2
+    state: present
+    update_cache: true
+
+- name: Create PostgreSQL keyring directory
+  ansible.builtin.file:
+    path: /usr/share/postgresql-common/pgdg
+    state: directory
+    mode: '0755'
+
+- name: Download PostgreSQL repository signing key
+  ansible.builtin.get_url:
+    url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+    dest: /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+    mode: '0644'
+
+- name: Configure PostgreSQL archive repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/pgdg-archive.list
+    content: |
+      deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt-archive.postgresql.org/pub/repos/apt jammy-pgdg-archive main
+    mode: '0644'
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Install PostgreSQL 11
+  ansible.builtin.apt:
+    name:
+      - postgresql-11
+      - postgresql-client-11
+    state: present
+
+- name: Configure PostgreSQL to listen on localhost
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/11/main/postgresql.conf
+    regexp: "^#?listen_addresses\\s*="
+    line: "listen_addresses = '127.0.0.1'"
+  notify: Restart PostgreSQL
+
+- name: Ensure PostgreSQL is enabled and running
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+    

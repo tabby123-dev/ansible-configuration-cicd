@@ -1,0 +1,23 @@
+---
+- name: Create SonarQube database user
+  community.postgresql.postgresql_user:
+    name: "{{ postgresql_user }}"
+    password: "{{ postgresql_password }}"
+    role_attr_flags: LOGIN
+    state: present
+    login_db: postgres
+    login_unix_socket: /var/run/postgresql
+  become: true
+  become_user: postgres
+  no_log: true
+
+- name: Create SonarQube database
+  community.postgresql.postgresql_db:
+    name: "{{ postgresql_database }}"
+    owner: "{{ postgresql_user }}"
+    encoding: UTF8
+    state: present
+    maintenance_db: postgres
+    login_unix_socket: /var/run/postgresql
+  become: true
+  become_user: postgres
