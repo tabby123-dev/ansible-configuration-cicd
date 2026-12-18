@@ -1,0 +1,2 @@
+[tooling]
+77.113.254.151 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3

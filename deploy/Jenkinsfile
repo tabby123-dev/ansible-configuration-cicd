@@ -1,11 +1,11 @@
-
 pipeline {
     agent any
 
     parameters {
-        string(name: 'inventory',   defaultValue: 'dev',     description: 'inventory/<name>.yml')
-        string(name: 'tags',        defaultValue: 'webserver', description: 'Ansible tags to run')
-        string(name: 'APP_VERSION', defaultValue: 'latest',  description: 'php-todo build number to deploy')
+        choice(name: 'inventory', choices: ['dev', 'staging', 'prod'],
+               description: 'Target environment (loads inventory/<name>.yml)')
+        string(name: 'tags', defaultValue: 'webserver', description: 'Ansible tags to run')
+        string(name: 'APP_VERSION', defaultValue: 'latest', description: 'php-todo version to deploy')
     }
 
     stages {
@@ -19,13 +19,25 @@ pipeline {
             }
         }
 
+        stage('Check inventory file') {
+            steps {
+                sh 'test -f inventory/${inventory}.yml || { echo "Missing inventory/${inventory}.yml"; exit 1; }'
+            }
+        }
+
+        stage('Approve production') {
+            when { expression { params.inventory == 'prod' } }
+            steps {
+                input message: 'Deploy to PRODUCTION?', ok: 'Deploy'
+            }
+        }
 
         stage('Run ansible playbook') {
             steps {
                 withCredentials([
                     usernamePassword(credentialsId: 'DB_PASSWORD',
-                                    usernameVariable: 'DB_USER',
-                                    passwordVariable: 'DB_PASS'),
+                                     usernameVariable: 'DB_USER',
+                                     passwordVariable: 'DB_PASS'),
                     string(credentialsId: 'app-key', variable: 'APP_KEY')
                 ]) {
                     ansiblePlaybook(
