@@ -10,7 +10,7 @@
     deploy_dir: "/var/www/todo"
     web_user: www-data
 
-    db_host: "18.227.217.241"
+    db_host: "77.113.83.112"
     db_name: homestead
     db_user: homestead
     # db_password and app_key are defined in the encrypted vault file
