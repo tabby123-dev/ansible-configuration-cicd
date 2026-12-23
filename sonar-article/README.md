@@ -367,7 +367,7 @@ Deploy to all environment
 <img src="images/media/image87.png" style="width:4.52107in;height:4.87525in" />
 
 Deployed on dev
-http://<public ip of appserver>
+http://public ip of appserver
 <img src="images/media/image64a.png" style="width:4.52107in;height:4.87525in" />
 
 
@@ -380,7 +380,7 @@ Pipeline
 
 <img src="images/media/deployprod3.png" style="width:4.52107in;height:4.87525in" />
 
-http://<public ip of appserver>
+http://public ip of appserver
 
 <img src="images/media/proddeploy2.png" style="width:4.52107in;height:4.87525in" />
 
@@ -395,7 +395,7 @@ Edited jenkinfile to  make the bundle stage stash the zip file.
 #stash name: 'bundle', includes: "${env.ARTIFACT_ZIP}"
 The unstash the file while uploading to the Artifactory server.
 
-``bash``
+```
         stage('Upload Artifact to Artifactory') {
             steps {
                 unstash 'bundle'
@@ -417,6 +417,6 @@ The unstash the file while uploading to the Artifactory server.
                 }
             }
         }
-```bash``
+```
 3.The Application was not comming up.
 I generated a new app key and the application was run succesfully.
