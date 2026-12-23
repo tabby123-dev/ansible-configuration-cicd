@@ -362,17 +362,24 @@ Rerun the pipeline again it the todo-pipeline should run on the slave or linux-a
 
 **Deploy the application to all other environment prod,sit using the sane pipeline but you just have ato add the stages in the main pipeline.**
 
-Deploy to prod 
+Deploy to all environment
 
 <img src="images/media/image87.png" style="width:4.52107in;height:4.87525in" />
 
 Deployed on dev
-
+http://<public ip of appserver>
 <img src="images/media/image64a.png" style="width:4.52107in;height:4.87525in" />
 
+
 Deployed on Prod 
+Pipeline
+
 <img src="images/media/proddeploy.png" style="width:4.52107in;height:4.87525in" />
 
+Pipeline
+
 <img src="images/media/deployprod3.png" style="width:4.52107in;height:4.87525in" />
+
+http://<public ip of appserver>
 
 <img src="images/media/proddeploy2.png" style="width:4.52107in;height:4.87525in" />
