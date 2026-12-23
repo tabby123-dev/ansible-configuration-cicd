@@ -1,4 +1,4 @@
-** Building a CI/CD Pipeline with Jenkins, Ansible, and SonarQube for Quality Gates.**
+**Building a CI/CD Pipeline with Jenkins, Ansible, and SonarQube for Quality Gates.**
 
 Install the blue ocean Jenkins plugin.
 
