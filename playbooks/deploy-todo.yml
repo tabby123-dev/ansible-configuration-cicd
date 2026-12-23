@@ -1,89 +1,198 @@
 ---
-- name: Deploy TODO app to dev servers
+# Deploys ONE versioned php-todo artifact to the "todo" hosts.
+#
+# The artifact is the zip that the php-todo pipeline built, tested and uploaded to Artifactory.
+# Nothing is cloned from git here, so every environment runs the exact bytes that passed
+# the quality gate. Layout on each server:
+#
+#   /var/www/releases/<version>/   unpacked artifact (one directory per build)
+#   /var/www/shared/.env           environment config, survives releases
+#   /var/www/shared/storage/       Laravel storage, survives releases
+#   /var/www/todo                  symlink to the active release (Nginx serves /var/www/todo/public)
+#
+# Required extra vars (passed by the Jenkins ansible-job):
+#   app_version, artifactory_url, artifactory_user, artifactory_password,
+#   db_password, app_key
+
+- name: Deploy php-todo artifact
   hosts: todo
   become: true
   tags: [webserver]
 
   vars:
-    app_repo: "https://github.com/tabby123-dev/php-todo.git"
-    app_branch: "main"
-    deploy_dir: "/var/www/todo"
-    web_user: www-data
+    app_name: php-todo
+    artifact_url: "{{ artifactory_url }}/example-repo-local/php-todo/{{ app_version }}/{{ app_name }}-{{ app_version }}.zip"
 
+    web_user: www-data
+    releases_dir: /var/www/releases
+    release_dir: "{{ releases_dir }}/{{ app_version }}"
+    shared_dir: /var/www/shared
+    deploy_dir: /var/www/todo
+
+    # Database settings are the same for every environment at the moment.
+    # See docs/TROUBLESHOOTING.md section 4 before using this for staging or prod.
     db_host: "77.113.83.112"
     db_name: homestead
     db_user: homestead
-    # db_password and app_key are defined in the encrypted vault file
 
   tasks:
-    - name: Install git
+    - name: Refuse to run without a real build number
+      assert:
+        that:
+          - app_version is defined
+          - (app_version | string | trim) | length > 0
+          - (app_version | string) != 'latest'
+        fail_msg: "app_version must be a built version number such as 42. 'latest' is not accepted."
+
+    - name: Check whether the old git-clone deployment is still in place
+      stat:
+        path: "{{ deploy_dir }}"
+      register: deploy_path
+
+    - name: Stop if the old git-clone directory is still at the deploy path
+      fail:
+        msg: >-
+          {{ deploy_dir }} is a plain directory from the old git-clone deployment.
+          Move it aside once (mv {{ deploy_dir }} {{ deploy_dir }}.git-backup) and run this playbook again.
+      when: deploy_path.stat.exists and not deploy_path.stat.islnk
+
+    - name: Install Nginx, PHP 7.4 FPM and unzip
       apt:
-        name: git
+        name:
+          - nginx
+          - php7.4-fpm
+          - unzip
         state: present
         update_cache: yes
 
-    - name: Create the deploy directory
+    - name: Create the release and shared directories
       file:
-        path: "{{ deploy_dir }}"
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ web_user }}"
+        group: "{{ web_user }}"
+        mode: "0775"
+      loop:
+        - "{{ releases_dir }}"
+        - "{{ shared_dir }}"
+        - "{{ shared_dir }}/storage"
+        - "{{ shared_dir }}/storage/app"
+        - "{{ shared_dir }}/storage/framework/cache"
+        - "{{ shared_dir }}/storage/framework/sessions"
+        - "{{ shared_dir }}/storage/framework/views"
+        - "{{ shared_dir }}/storage/logs"
+
+    # Ask Artifactory for the SHA-256 it stored when the pipeline uploaded this build.
+    # The download below must match it, so a tampered or wrong file is rejected.
+    - name: Read the artifact's SHA-256 from Artifactory
+      uri:
+        url: "{{ artifactory_url }}/api/storage/example-repo-local/php-todo/{{ app_version }}/{{ app_name }}-{{ app_version }}.zip"
+        method: GET
+        url_username: "{{ artifactory_user }}"
+        url_password: "{{ artifactory_password }}"
+        return_content: yes
+        status_code: 200
+      register: artifact_meta
+      no_log: true
+
+    - name: Remember the expected checksum
+      set_fact:
+        expected_sha256: "{{ (artifact_meta.content | from_json).checksums.sha256 }}"
+
+    - name: Download the versioned artifact from Artifactory (verified against SHA-256)
+      get_url:
+        url: "{{ artifact_url }}"
+        dest: "/tmp/{{ app_name }}-{{ app_version }}.zip"
+        mode: "0644"
+        url_username: "{{ artifactory_user }}"
+        url_password: "{{ artifactory_password }}"
+        checksum: "sha256:{{ expected_sha256 }}"
+        force: yes
+      no_log: true
+
+    - name: Create the release directory
+      file:
+        path: "{{ release_dir }}"
         state: directory
         owner: "{{ web_user }}"
         group: "{{ web_user }}"
         mode: "0755"
 
-    - name: Clone or update the repository
-      git:
-        repo: "{{ app_repo }}"
-        dest: "{{ deploy_dir }}"
-        version: "{{ app_branch }}"
-        force: yes
-      become_user: "{{ web_user }}"
+    - name: Unpack the artifact into its release directory
+      unarchive:
+        src: "/tmp/{{ app_name }}-{{ app_version }}.zip"
+        dest: "{{ release_dir }}"
+        remote_src: yes
+        creates: "{{ release_dir }}/artisan"
+        owner: "{{ web_user }}"
+        group: "{{ web_user }}"
 
-    - name: Create .env from the sample (only if it doesn't exist)
+    - name: Record the verified checksum in the release
       copy:
-        src: "{{ deploy_dir }}/.env.sample"
-        dest: "{{ deploy_dir }}/.env"
+        content: "{{ app_name }} {{ app_version }} sha256:{{ expected_sha256 }}\n"
+        dest: "{{ release_dir }}/RELEASE_INFO"
+        owner: "{{ web_user }}"
+        group: "{{ web_user }}"
+        mode: "0644"
+
+    - name: Create the shared .env from the release sample (only if missing)
+      copy:
+        src: "{{ release_dir }}/.env.sample"
+        dest: "{{ shared_dir }}/.env"
         remote_src: yes
         force: no
         owner: "{{ web_user }}"
         group: "{{ web_user }}"
         mode: "0640"
 
-    - name: Set the database and app key in .env
+    - name: Set environment values in the shared .env
       lineinfile:
-        path: "{{ deploy_dir }}/.env"
+        path: "{{ shared_dir }}/.env"
         regexp: "{{ item.regexp }}"
         line: "{{ item.line }}"
       loop:
+        - { regexp: '^APP_ENV=',     line: "APP_ENV=production" }
+        - { regexp: '^APP_DEBUG=',   line: "APP_DEBUG=false" }
         - { regexp: '^APP_KEY=',     line: "APP_KEY={{ app_key }}" }
         - { regexp: '^DB_HOST=',     line: "DB_HOST={{ db_host }}" }
         - { regexp: '^DB_DATABASE=', line: "DB_DATABASE={{ db_name }}" }
         - { regexp: '^DB_USERNAME=', line: "DB_USERNAME={{ db_user }}" }
         - { regexp: '^DB_PASSWORD=', line: "DB_PASSWORD={{ db_password }}" }
-    - name: Ensure Laravel bootstrap cache directory exists
+
+    - name: Link the shared .env and storage into the release
       file:
-        path: "{{ deploy_dir }}/bootstrap/cache"
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        state: link
+        force: yes
+      loop:
+        - { src: "{{ shared_dir }}/.env", dest: "{{ release_dir }}/.env" }
+        - { src: "{{ shared_dir }}/storage", dest: "{{ release_dir }}/storage" }
+
+    - name: Make sure the bootstrap cache directory exists in the release
+      file:
+        path: "{{ release_dir }}/bootstrap/cache"
         state: directory
         owner: "{{ web_user }}"
         group: "{{ web_user }}"
-        mode: '0775'
+        mode: "0775"
 
-    - name: Install Composer dependencies (no dev packages)
-      composer:
-        command: install
-        working_dir: "{{ deploy_dir }}"
-        no_dev: yes
-        composer_executable: /usr/local/bin/composer74
-      become_user: "{{ web_user }}"
-
-    - name: Run database migrations
+    - name: Run database migrations for this release
       command: php artisan migrate --force
       args:
-        chdir: "{{ deploy_dir }}"
+        chdir: "{{ release_dir }}"
       become_user: "{{ web_user }}"
       register: migrate_result
       changed_when: "'Nothing to migrate' not in migrate_result.stdout"
 
-    - name: Clear and rebuild the config cache
+    - name: Switch the deploy path to this release
+      file:
+        src: "{{ release_dir }}"
+        dest: "{{ deploy_dir }}"
+        state: link
+        force: yes
+
+    - name: Rebuild the config cache for the active release
       command: "{{ item }}"
       args:
         chdir: "{{ deploy_dir }}"
@@ -93,25 +202,8 @@
         - php artisan config:cache
       become_user: "{{ web_user }}"
       changed_when: false
-    - name: Install Nginx and PHP 7.4 FPM
-      apt:
-        name:
-          - nginx
-          - php7.4-fpm
-        state: present
-        update_cache: yes
-    - name: Make storage and cache folders writable
-      file:
-        path: "{{ item }}"
-        state: directory
-        recurse: yes
-        owner: "{{ web_user }}"
-        group: "{{ web_user }}"
-        mode: "0775"
-      loop:
-        - "{{ deploy_dir }}/storage"
-        - "{{ deploy_dir }}/bootstrap/cache"
-    - name: Configure Nginx for Laravel TODO application
+
+    - name: Configure Nginx for the todo application
       copy:
         dest: /etc/nginx/sites-available/todo.conf
         owner: root
@@ -140,18 +232,23 @@
                   deny all;
               }
           }
+
     - name: Disable default Nginx site
       file:
         path: /etc/nginx/sites-enabled/default
         state: absent
-    - name: Enable Laravel Nginx site
+
+    - name: Enable the todo Nginx site
       file:
         src: /etc/nginx/sites-available/todo.conf
         dest: /etc/nginx/sites-enabled/todo.conf
         state: link
+        force: yes
+
     - name: Validate Nginx configuration
       command: nginx -t
       changed_when: false
+
     - name: Restart PHP-FPM and Nginx
       systemd:
         name: "{{ item }}"

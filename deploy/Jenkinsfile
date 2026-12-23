@@ -1,11 +1,19 @@
 pipeline {
     agent any
 
+    environment {
+        // Base URL of the Artifactory server (for example https://artifactory.example.com/artifactory).
+        // Set this to your real Artifactory address before running the job.
+        ARTIFACTORY_URL = 'https://REPLACE-WITH-YOUR-ARTIFACTORY/artifactory'
+    }
+
     parameters {
         choice(name: 'inventory', choices: ['dev', 'staging', 'prod'],
                description: 'Target environment (loads inventory/<name>.yml)')
+        // No default: a deploy must name the build it is promoting.
+        string(name: 'APP_VERSION', defaultValue: '',
+               description: 'php-todo build number to deploy, e.g. 42 (required)')
         string(name: 'tags', defaultValue: 'webserver', description: 'Ansible tags to run')
-        string(name: 'APP_VERSION', defaultValue: 'latest', description: 'php-todo version to deploy')
     }
 
     stages {
@@ -25,6 +33,18 @@ pipeline {
             }
         }
 
+        stage('Check app version') {
+            steps {
+                script {
+                    def version = (params.APP_VERSION ?: '').trim()
+                    if (version == '' || version == 'latest') {
+                        error 'APP_VERSION is required and must be the php-todo build number, e.g. 42'
+                    }
+                    echo "Deploying php-todo build ${version} to ${params.inventory}"
+                }
+            }
+        }
+
         stage('Approve production') {
             when { expression { params.inventory == 'prod' } }
             steps {
@@ -38,7 +58,10 @@ pipeline {
                     usernamePassword(credentialsId: 'DB_PASSWORD',
                                      usernameVariable: 'DB_USER',
                                      passwordVariable: 'DB_PASS'),
-                    string(credentialsId: 'app-key', variable: 'APP_KEY')
+                    string(credentialsId: 'app-key', variable: 'APP_KEY'),
+                    usernamePassword(credentialsId: 'artifactory-creds',
+                                     usernameVariable: 'ART_USER',
+                                     passwordVariable: 'ART_PASS')
                 ]) {
                     ansiblePlaybook(
                         playbook: 'playbooks/deploy-todo.yml',
@@ -49,7 +72,9 @@ pipeline {
                         disableHostKeyChecking: true,
                         installation: 'ansible',
                         extras: "--tags ${params.tags.trim()} " +
-                                "-e app_version=${params.APP_VERSION} " +
+                                "-e app_version=${params.APP_VERSION.trim()} " +
+                                "-e artifactory_url=${ARTIFACTORY_URL} " +
+                                "-e artifactory_user=${ART_USER} -e artifactory_password=${ART_PASS} " +
                                 "-e db_user=${DB_USER} -e db_password=${DB_PASS} " +
                                 "-e app_key=${APP_KEY}"
                     )
