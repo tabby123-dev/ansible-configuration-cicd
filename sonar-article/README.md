@@ -332,14 +332,17 @@ Rerun the pipline the Sonar test webhook passes.
 
 <img src="images/media/image84.png" style="width:6.5in;height:1.91181in" />
 
-**** Testing a failing Quality gate **
+**Testing a failing Quality gate**
 Created an new file inside  app/QualityGateDemo.php and added the code snippet.
+
 <img src="images/media/fail1.png" style="width:6.5in;height:1.91181in" />
 
 Then rerun the to-do pipeline to observe the behaviuor.The pipeline fails as this is a new coverage which is less than 80%. 
+
 <img src="images/media/fail2.png" style="width:6.5in;height:1.91181in" />
 
 fix the code and confirm the gate passes. Add a file inside test/QualityGateDemoTest.php
+
 <img src="images/media/pass1.png" style="width:6.5in;height:1.91181in" />
 
 Rerun the pipeline adn the step now completes
@@ -358,10 +361,15 @@ Update the Jenkins pipeline to use the node.
 Rerun the pipeline again it the todo-pipeline should run on the slave or linux-agent.
 
 **Deploy the application to all other environment prod,sit using the sane pipeline but you just have ato add the stages in the main pipeline.**
+
 Deploy to prod 
+
 <img src="images/media/image87.png" style="width:4.52107in;height:4.87525in" />
+
 Deployed on dev
+
 <img src="images/media/image64a.png" style="width:4.52107in;height:4.87525in" />
+
 Deployed on Prod 
 <img src="images/media/proddeploy.png" style="width:4.52107in;height:4.87525in" />
 <img src="images/media/deployprod3.png" style="width:4.52107in;height:4.87525in" />
