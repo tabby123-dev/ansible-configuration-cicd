@@ -5,7 +5,7 @@
 3.19.240.106 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 
 [todo]
-3.19.240.106 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
+18.222.192.213 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 
 [sonarqube]
 34.35.56.111
