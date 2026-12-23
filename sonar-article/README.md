@@ -170,7 +170,7 @@ I Installed jfrog on an Ubuntu 24.04 vm .
 
 <img src="images/media/image42.png" style="width:6.5in;height:1.57361in" />
 
-<img src="images/media/image43.png" style="width:5.08139in;height:2.6851in" />
+<img src="images/media/image61.png" style="width:5.08139in;height:2.6851in" />
 
 Configure the Artifactory in Jenkins. Since my artifactory server and Jenkins server are different there is a need to allow communication between the two.
 
@@ -214,7 +214,8 @@ Add a code analysis step on the Jenkins file and Rerun the pipeline.
 
 <img src="images/media/image54.png" style="width:5.28627in;height:1.86488in" />
 
-<img src="images/media/image55.png" style="width:5.14712in;height:2.69179in" />
+<img src="images/media/codecoverage.png" style="width:5.14712in;height:2.69179in" />
+<img src="images/media/codecoverage1.png" style="width:5.14712in;height:2.69179in" />
 
 <img src="images/media/image56.png" style="width:5.55364in;height:4.70042in" />
 
@@ -235,7 +236,7 @@ Bundle the application code into an artifact and send it to artifact registry.
 
 Publish the resulting zip file into artifact server.
 
-<img src="images/media/image61.png" style="width:6.5in;height:3.83819in" />
+<img src="images/media/image43.png" style="width:6.5in;height:3.83819in" />
 
 ***Deploy the application to Dev environment.***
 
@@ -245,7 +246,7 @@ Used the **todo-pipeline** job for CI (build, test, analyze, package) and had it
 
 <img src="images/media/image63.png" style="width:6.5in;height:3.24722in" />
 
-<img src="images/media/image64.png" style="width:5.92178in;height:3.87889in" />
+<img src="images/media/image64a.png" style="width:5.92178in;height:3.87889in" />
 
 **CONFIGURING SonarQube.**
 
@@ -342,6 +343,11 @@ Update the Jenkins pipeline to use the node.
 Rerun the pipeline again it the todo-pipeline should run on the slave or linux-agent.
 
 **Deploy the application to all other environment prod,sit using the sane pipeline but you just have ato add the stages in the main pipeline.**
-Deploy to Dev
+Deploy to prod 
 <img src="images/media/image87.png" style="width:4.52107in;height:4.87525in" />
+Deployed on dev
 <img src="images/media/image64a.png" style="width:4.52107in;height:4.87525in" />
+Deployed on Prod 
+<img src="images/media/proddeploy.png" style="width:4.52107in;height:4.87525in" />
+<img src="images/media/deployprod3.png" style="width:4.52107in;height:4.87525in" />
+<img src="images/media/proddeploy2.png" style="width:4.52107in;height:4.87525in" />
