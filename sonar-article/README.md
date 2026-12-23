@@ -383,3 +383,40 @@ Pipeline
 http://<public ip of appserver>
 
 <img src="images/media/proddeploy2.png" style="width:4.52107in;height:4.87525in" />
+
+**Challenges.**
+**1.The sonar webhook failed at first due to incomplete url.**
+Initial url that failed was http://34.1.222.133/sonarqube-webhook/ without the port number
+After adding the port number on the url the sonar webhook worked.
+http://34.1.222.133:8080/sonarqube-webhook/
+
+2.Failing to ulpoad build artifacts to the artifact server.
+Edited jenkinfile to  make the bundle stage stash the zip file.
+#stash name: 'bundle', includes: "${env.ARTIFACT_ZIP}"
+The unstash the file while uploading to the Artifactory server.
+
+``bash``
+        stage('Upload Artifact to Artifactory') {
+            steps {
+                unstash 'bundle'
+                script {
+                    if (!fileExists(env.ARTIFACT_ZIP)) {
+                        error "Bundle ${env.ARTIFACT_ZIP} was not restored from the bundle stage"
+                    }
+                    def server = Artifactory.server 'Artifactory-Server'
+                    def uploadSpec = """{
+                    "files": [
+                    {
+                    "pattern": "${env.ARTIFACT_ZIP}",
+                    "target": "example-repo-local/php-todo/${env.APP_VERSION}/",
+                    "props": "type=zip;status=ready;build.number=${env.BUILD_NUMBER}"
+                    }
+                    ]
+                    }"""
+                    server.upload spec: uploadSpec, failNoOp: true
+                }
+            }
+        }
+```bash``
+3.The Application was not comming up.
+I generated a new app key and the application was run succesfully.
