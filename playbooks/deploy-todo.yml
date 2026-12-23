@@ -31,7 +31,7 @@
 
     # Database settings are the same for every environment at the moment.
     # See docs/TROUBLESHOOTING.md section 4 before using this for staging or prod.
-    db_host: "77.113.83.112"
+    db_host: "18.220.112.108"
     db_name: homestead
     db_user: homestead
 

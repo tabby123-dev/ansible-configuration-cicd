@@ -4,7 +4,7 @@ pipeline {
     environment {
         // Base URL of the Artifactory server (for example https://artifactory.example.com/artifactory).
         // Set this to your real Artifactory address before running the job.
-        ARTIFACTORY_URL = 'http://3.142.232.26:8081'
+        ARTIFACTORY_URL = 'http://3.142.232.26:8081/artifactory'
     }
 
     parameters {
