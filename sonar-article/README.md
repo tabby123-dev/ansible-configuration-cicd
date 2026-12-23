@@ -1,4 +1,4 @@
-Building a CI/CD Pipeline with Jenkins, Ansible, and SonarQube for Quality Gates.
+*** Building a CI/CD Pipeline with Jenkins, Ansible, and SonarQube for Quality Gates.***
 
 Install the blue ocean Jenkins plugin.
 
@@ -134,7 +134,7 @@ Add tags to the Ansible Jenkins pipeline and run the pipeline again.
 
 <img src="images/media/image37.png" style="width:6.18442in;height:3.39284in" />
 
-CI/CD pipeline for a TODO application.
+*** CI/CD pipeline for a TODO application.***
 
 Fork the todo github repo to your github account.
 
@@ -237,7 +237,7 @@ Publish the resulting zip file into artifact server.
 
 <img src="images/media/image61.png" style="width:6.5in;height:3.83819in" />
 
-Deploy the application to Dev environment.
+***Deploy the application to Dev environment.***
 
 Used the **todo-pipeline** job for CI (build, test, analyze, package) and had it trigger **ansible-job** to deploy to dev.
 
@@ -247,7 +247,7 @@ Used the **todo-pipeline** job for CI (build, test, analyze, package) and had it
 
 <img src="images/media/image64.png" style="width:5.92178in;height:3.87889in" />
 
-CONFIGURING Sonar Cube.
+**CONFIGURING SonarQube.**
 
 Using ansible to install Sonarqube and postgress database on sonar instance.
 
@@ -297,7 +297,7 @@ Generate token on sonarqube to use for the above step.
 
 <img src="images/media/image76.png" style="width:4.58358in;height:2.92105in" />
 
-Configure Quality gate Jenkins Webhook in SonarQube
+**Configure Quality gate Jenkins Webhook in SonarQube**
 
 <img src="images/media/image77.png" style="width:6.5in;height:2.24375in" />
 
@@ -315,7 +315,7 @@ After the pipeline runs successfully. Log in to sonarqube and inspect the result
 
 <img src="images/media/image81.png" style="width:4.8306in;height:2.83333in" />
 
-Implementing a sample git flow using a develop branch.
+***Implementing a sample git flow using a hotfix1 branch.**
 
 We will achieve this by including a WHEN condition to run Quality Gate whenever the running branch is develop, hotfix, release or main.
 
@@ -327,7 +327,7 @@ Create a new branch to test the above scenario
 
 <img src="images/media/image83.png" style="width:6.5in;height:2.40417in" />
 
-Rerun the pipline the Sonar test webhook fails.
+Rerun the pipline the Sonar test webhook passes.
 
 <img src="images/media/image84.png" style="width:6.5in;height:1.91181in" />
 
@@ -341,6 +341,7 @@ Update the Jenkins pipeline to use the node.
 
 Rerun the pipeline again it the todo-pipeline should run on the slave or linux-agent.
 
-Deploy the application to all other environment prod,sit using the sane pipeline but you just have ato add the stages in the main pipeline.
-
+**Deploy the application to all other environment prod,sit using the sane pipeline but you just have ato add the stages in the main pipeline.**
+Deploy to Dev
 <img src="images/media/image87.png" style="width:4.52107in;height:4.87525in" />
+<img src="images/media/image64a.png" style="width:4.52107in;height:4.87525in" />
