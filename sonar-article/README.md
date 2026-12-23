@@ -1,4 +1,4 @@
-*** Building a CI/CD Pipeline with Jenkins, Ansible, and SonarQube for Quality Gates.***
+** Building a CI/CD Pipeline with Jenkins, Ansible, and SonarQube for Quality Gates.**
 
 Install the blue ocean Jenkins plugin.
 
@@ -316,7 +316,7 @@ After the pipeline runs successfully. Log in to sonarqube and inspect the result
 
 <img src="images/media/image81.png" style="width:4.8306in;height:2.83333in" />
 
-***Implementing a sample git flow using a hotfix1 branch.**
+**Implementing a sample git flow using a hotfix1 branch.**
 
 We will achieve this by including a WHEN condition to run Quality Gate whenever the running branch is develop, hotfix, release or main.
 
@@ -332,7 +332,22 @@ Rerun the pipline the Sonar test webhook passes.
 
 <img src="images/media/image84.png" style="width:6.5in;height:1.91181in" />
 
-Add a second Build node on Jenkins
+**** Testing a failing Quality gate **
+Created an new file inside  app/QualityGateDemo.php and added the code snippet.
+<img src="images/media/fail1.png" style="width:6.5in;height:1.91181in" />
+
+Then rerun the to-do pipeline to observe the behaviuor.The pipeline fails as this is a new coverage which is less than 80%. 
+<img src="images/media/fail2.png" style="width:6.5in;height:1.91181in" />
+
+fix the code and confirm the gate passes. Add a file inside test/QualityGateDemoTest.php
+<img src="images/media/pass1.png" style="width:6.5in;height:1.91181in" />
+
+Rerun the pipeline adn the step now completes
+<img src="images/media/sonarsuccess.png" style="width:6.5in;height:1.91181in" />
+
+
+
+**Add a second Build node on Jenkins**
 
 <img src="images/media/image85.png" style="width:6.5in;height:2.14931in" />
 
