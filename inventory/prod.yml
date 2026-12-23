@@ -1,17 +1,17 @@
 [jenkins]
-34.1.221.121
+34.1.222.133
 
 [tooling]
-77.113.254.151 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
+3.19.240.106 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 
 [todo]
-77.113.254.151 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
+3.19.240.106 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 
 [sonarqube]
-34.35.67.33
+34.35.56.111
 
 [artifact_repository]
-77.113.254.151
+3.142.232.26
 
 [db]
-77.113.83.112
+3.142.232.26
